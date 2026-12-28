@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rashed DevBox – ডাউনলোড</title>
+<link rel="icon" href="logo.png">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#f1f6ff;color:#14244a;font:16px/1.6 system-ui,sans-serif}
+main{max-width:480px;margin:auto;padding:18px}
+header{display:flex;gap:14px;align-items:center}
+header img{width:84px;height:84px}
+h1{font-size:1.5rem;line-height:1.2;flex:1}h1 b{color:#0099dd}
+h1 small{display:block;font-size:.85rem;font-weight:400;color:#5a6b90}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+#share{width:48px;height:48px;border-radius:14px;background:#e2eaff}
+.stats{display:flex;text-align:center;margin:18px 0}
+.stats div{flex:1;border-right:1px solid #c5d6fb}.stats div:last-child{border:0}
+.stats b{display:block;font-size:1.25rem}.stats span,p{color:#5a6b90;font-size:.9rem}
+.dl{display:block;text-align:center;padding:14px;border-radius:30px;background:linear-gradient(90deg,#00a8ff,#4a35ff);color:#fff;font-weight:700;font-size:1.15rem;text-decoration:none}
+h2{font-size:1.15rem;margin:26px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid div{padding:22px 4px;border-radius:18px;color:#fff;text-align:center;font-weight:700}
+.shots{display:flex;gap:10px;overflow-x:auto}.shots img{width:58%;border-radius:14px}
+#stars button{font-size:2.4rem;color:#b9c6e6;padding:0 4px}#stars button.on{color:#ffab00}
+.dev{background:#14244a;color:#fff;border-radius:20px;padding:18px;margin-top:26px;text-align:center}
+.dev h2{margin:0}.dev a{color:#4fdcff;margin:0 8px}
+ol{padding-left:22px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<img src="logo.png" alt="লোগো">
+<h1>Rashed <b>DevBox</b><small>Developer RASHED</small></h1>
+<button id="share" aria-label="শেয়ার করুন"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg></button>
+</header>
+<div class="stats">
+<div><b id="rate">—</b><span id="votes">রেটিং</span></div>
+<div><b id="count">—</b><span>ডাউনলোড</span></div>
+<div><b>9.6 MB</b><span>অ্যাপ সাইজ</span></div>
+</div>
+<a class="dl" id="dl" href="RashedDevBox.apk" download>APK ডাউনলোড</a>
+
+<h2>অ্যাপে যা আছে</h2>
+<div class="grid">
+<div style="background:#1470f0">Tool Box</div><div style="background:#ff8500">Java Box</div><div style="background:#e0343f">HTML Box</div>
+<div style="background:#8c1ee0">XML Box</div><div style="background:#009c8a">SWB Box</div><div style="background:#3ca82c">APK Box</div>
+</div>
+
+<h2>স্ক্রিনশট</h2>
+<div class="shots">
+<img src="ss1.jpg" alt="হোম স্ক্রিন" onerror="this.remove()">
+<img src="ss2.jpg" alt="স্প্ল্যাশ স্ক্রিন" onerror="this.remove()">
+</div>
+
+<h2>রেটিং দিন</h2>
+<div id="stars"></div>
+<p id="msg" role="status"></p>
+
+<h2>ইনস্টল করার নিয়ম</h2>
+<ol><li>APK ডাউনলোড করে ফাইলটি খুলুন।</li><li>অনুমতি চাইলে “Install unknown apps” চালু করুন।</li><li>Install চাপুন।</li></ol>
+
+<div class="dev">
+<h2>Developer RASHED</h2>
+<div>Android অ্যাপ ডেভেলপার</div>
+<a href="https://t.me/rasheddeveloper">চ্যানেল</a>
+<a href="https://t.me/rashedvai">যোগাযোগ</a>
+<a href="mailto:rashedvai521@gmail.com">ইমেইল</a>
+</div>
+</main>
+<script>
+const DB = 'https://my-app2-a30f6-default-rtdb.firebaseio.com/devbox';
+const $ = id => document.getElementById(id);
+const bn = n => n.toLocaleString('bn-BD');
+const get = k => { try { return localStorage.getItem(k) } catch { return null } };
+const set = (k, v) => { try { localStorage.setItem(k, v) } catch {} };
+
+async function load() {
+  try {
+    const r = await fetch(DB + '.json');
+    if (!r.ok) throw 0;
+    const d = await r.json() || {};
+    $('count').textContent = bn(d.downloads || 0);
+    const v = Object.values(d.ratings || {});
+    $('rate').textContent = v.length ? bn(+(v.reduce((a, b) => a + b, 0) / v.length).toFixed(1)) + ' ★' : '—';
+    $('votes').textContent = v.length ? bn(v.length) + ' জনের রেটিং' : 'রেটিং';
+  } catch {}
+}
+
+$('dl').onclick = () => {
+  fetch(DB + '/downloads.json', { method: 'PUT', keepalive: true, body: '{".sv":{"increment":1}}' })
+    .then(load).catch(() => {});
+};
+
+$('share').onclick = async () => {
+  const data = { title: 'Rashed DevBox', url: location.href };
+  try {
+    if (navigator.share) await navigator.share(data);
+    else { await navigator.clipboard.writeText(data.url); alert('লিংক কপি হয়েছে'); }
+  } catch {}
+};
+
+function paint(n) {
+  [...$('stars').children].forEach((b, i) => b.classList.toggle('on', i < n));
+}
+for (let i = 1; i <= 5; i++) {
+  const b = document.createElement('button');
+  b.textContent = '★';
+  b.setAttribute('aria-label', i + ' স্টার');
+  b.onclick = async () => {
+    if (get('rated')) { $('msg').textContent = 'আপনি আগেই রেটিং দিয়েছেন।'; return; }
+    const id = 'u' + Date.now() + Math.floor(Math.random() * 1e6);
+    try {
+      const r = await fetch(`${DB}/ratings/${id}.json`, { method: 'PUT', body: String(i) });
+      if (!r.ok) throw 0;
+      set('rated', i); paint(i);
+      $('msg').textContent = 'ধন্যবাদ!';
+      load();
+    } catch { $('msg').textContent = 'রেটিং জমা হয়নি। ইন্টারনেট ও Firebase Rules দেখুন।'; }
+  };
+  $('stars').append(b);
+}
+paint(+get('rated') || 0);
+load();
+</script>
+</body>
+</html>
